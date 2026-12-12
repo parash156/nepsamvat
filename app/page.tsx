@@ -55,6 +55,55 @@ const NRB_2083_HOLIDAYS:NrbHoliday[]=[
  {id:35,name:'Mohammad Jayanti',start:null,scope:'For employees following Islam · date to be announced'},
  {id:36,name:'Guru Nanak Jayanti',start:null,scope:'For employees following Sikhism · date to be announced'},
 ];
+
+type HolidaySeed = { id:number; name:string; month:number; day:number; endMonth?:number; endDay?:number; scope:string };
+const bsHoliday = (year:number, item:HolidaySeed):NrbHoliday => ({
+ id:item.id,
+ name:item.name,
+ start:bsToAdIso(getBsDate(year,item.month,item.day)),
+ end:item.endMonth&&item.endDay?bsToAdIso(getBsDate(year,item.endMonth,item.endDay)):undefined,
+ scope:item.scope,
+});
+const MOHA_2082_HOLIDAYS: NrbHoliday[] = [
+ {id:1,name:'Nepali New Year',month:1,day:1,scope:'National'},
+ {id:2,name:'International Labour Day',month:1,day:18,scope:'National'},
+ {id:3,name:'Buddha Jayanti, Chandi Purnima and Ubhauli Parwa',month:1,day:29,scope:'National'},
+ {id:4,name:'Republic Day',month:2,day:15,scope:'National'},
+ {id:5,name:'Haritalika Teej',month:5,day:10,scope:'For female employees'},
+ {id:6,name:'Raksha Bandhan',month:5,day:24,scope:'National'},
+ {id:7,name:'Gai Jatra',month:5,day:25,scope:'Newar community nationwide; Kathmandu Valley jattra holiday'},
+ {id:8,name:'Shri Krishna Janmashtami',month:5,day:31,scope:'National'},
+ {id:9,name:'Constitution Day',month:6,day:3,scope:'National'},
+ {id:10,name:'Indra Jatra',month:6,day:21,scope:'Inside Kathmandu Valley'},
+ {id:11,name:'Jitiya Parwa',month:6,day:30,scope:'For female employees celebrating Jitiya'},
+ {id:12,name:'Ghatasthapana',month:7,day:6,scope:'National'},
+ {id:13,name:'Dashain Holiday',month:7,day:13,endMonth:7,endDay:18,scope:'National · Phulpati to Dwadashi'},
+ {id:14,name:'Tihar Holiday',month:8,day:3,endMonth:8,endDay:7,scope:'National · Lakshmi Puja to day after Bhai Tika'},
+ {id:15,name:'Chhath Parwa',month:8,day:10,scope:'National'},
+ {id:16,name:'International Day of Persons with Disabilities',month:8,day:17,scope:'For employees with disabilities'},
+ {id:17,name:'Dhanya Purnima, Udhauli, Yomari Punhi and Jyapu Day',month:8,day:18,scope:'National / community observances'},
+ {id:18,name:'Christmas Day',month:9,day:10,scope:'For Christian community'},
+ {id:19,name:'Tamu Lhosar',month:9,day:15,scope:'National / community observance'},
+ {id:20,name:'Prithvi Jayanti',month:9,day:27,scope:'National'},
+ {id:21,name:'Maghi Parwa / Maghe Sankranti',month:10,day:1,scope:'National'},
+ {id:22,name:'Sonam Lhosar',month:10,day:5,scope:'National / community observance'},
+ {id:23,name:'Martyrs’ Day',month:10,day:16,scope:'National'},
+ {id:24,name:'Mahashivaratri',month:11,day:3,scope:'National'},
+ {id:25,name:'National Democracy Day',month:11,day:7,scope:'National'},
+ {id:26,name:'Gyalpo Lhosar',month:11,day:6,scope:'National / community observance'},
+ {id:27,name:'International Women’s Day',month:11,day:24,scope:'National / specified employees'},
+ {id:28,name:'Phagu Purnima (Holi)',month:11,day:18,scope:'56 hill and mountain districts'},
+ {id:29,name:'Phagu Purnima (Holi)',month:11,day:19,scope:'Specified Terai districts'},
+ {id:30,name:'Ram Navami',month:12,day:13,scope:'National'},
+ {id:31,name:'Ghod Jatra',month:12,day:4,scope:'Inside Kathmandu Valley'},
+ {id:32,name:'Bhoto Jatra',month:2,day:18,scope:'Inside Kathmandu Valley · observed 1 June 2025'},
+ {id:33,name:'Id (Id ul Fitr)',month:12,day:8,scope:'Muslim community · lunar date; Nepal mission calendar listed 22 March 2026 as tentative'},
+ {id:34,name:'Bakr Id (Id ul Azha)',month:2,day:24,scope:'Muslim community · observed 7 June 2025'},
+ {id:35,name:'Siruwa Pawani',month:1,day:2,scope:'Jhapa, Morang, Sunsari, Siraha and Saptari · observed around Nepali New Year'},
+ {id:36,name:'Mohammad Jayanti',month:5,day:20,scope:'For employees following Islam · reported 5 September 2025'},
+ {id:37,name:'Guru Nanak Jayanti',month:7,day:19,scope:'For employees following Sikhism · observed 5 November 2025'},
+].map(item => bsHoliday(2082,item));
+
 export default function App(){
  const [tab,setTab]=useState<Tab>('home'); const [dark,setDark]=useState(false); const [lang,setLang]=useState<'en'|'ne'>('en'); const [now,setNow]=useState<Date|null>(null); const [bs,setBs]=useState({year:2083,month:8,day:25}); const [viewYear,setViewYear]=useState(2083); const [viewMonth,setViewMonth]=useState(8); const [selected,setSelected]=useState<number|null>(null); const [direction,setDirection]=useState<'ad'|'bs'>('ad'); const [adInput,setAdInput]=useState('2026-12-11'); const [bsInput,setBsInput]=useState('2083-08-25'); const [result,setResult]=useState(''); const [copied,setCopied]=useState(false); const [birth,setBirth]=useState('2000-01-01'); const [from,setFrom]=useState('2026-01-01'); const [to,setTo]=useState('2026-12-11'); const [mobileMenu,setMobileMenu]=useState(false);
  const [personalDates,setPersonalDates]=useState<PersonalDate[]>([]);
@@ -91,7 +140,7 @@ export default function App(){
   {tab==='convert'&&<><div className="page-heading"><div><div className="eyebrow">{tr('TWO CALENDARS, ONE MOMENT',lang)}</div><h1>{tr('Date converter',lang)}<span className="period">.</span></h1><p>{tr('Move seamlessly between Bikram Sambat and Gregorian dates.',lang)}</p></div></div><div className="converter-card"><div className="direction-switch"><button className={direction==='ad'?'chosen':''} onClick={()=>{setDirection('ad');setResult('')}}>AD <span>→</span> BS</button><button className={direction==='bs'?'chosen':''} onClick={()=>{setDirection('bs');setResult('')}}>BS <span>→</span> AD</button></div><label className="field-label">{tr(direction==='ad'?'GREGORIAN DATE (AD)':'BIKRAM SAMBAT DATE (BS)',lang)}</label>{direction==='ad'?<input className="date-input" type="date" value={adInput} onChange={e=>setAdInput(e.target.value)}/>:<div className="bs-inputs bs-date-picker"><select aria-label={lang==='ne'?'वर्ष':'BS year'} value={bsYear} onChange={e=>{const y=Number(e.target.value);let max=30;try{max=getBsDate(y,bsMonth,1).monthLength}catch{}setBsInput(`${y}-${pad(bsMonth)}-${pad(Math.min(bsDay,max))}`)}}>{Array.from({length:299},(_,i)=>1901+i).map(y=><option key={y} value={y}>{lang==='ne'?nep(y):y}</option>)}</select><select aria-label={lang==='ne'?'महिना':'BS month'} value={bsMonth} onChange={e=>{const m=Number(e.target.value);let max=30;try{max=getBsDate(bsYear,m,1).monthLength}catch{}setBsInput(`${bsYear}-${pad(m)}-${pad(Math.min(bsDay,max))}`)}}>{Array.from({length:12},(_,i)=>i+1).map(m=><option key={m} value={m}>{lang==='ne'?MONTHS_NE[m-1]:MONTHS_EN[m-1]}</option>)}</select><select aria-label={lang==='ne'?'गते':'BS day'} value={bsDay} onChange={e=>setBsInput(`${bsYear}-${pad(bsMonth)}-${pad(Number(e.target.value))}`)}>{Array.from({length:bsMonthLength},(_,i)=>i+1).map(d=><option key={d} value={d}>{lang==='ne'?nep(d):d}</option>)}</select></div>}<button className="primary-btn full" onClick={convert}>{tr('Convert date',lang)} <ArrowUpRight size={17}/></button>{result&&<div className="result-box"><span>{tr('CONVERSION RESULT',lang)}</span><div>{result}</div><button className="icon-btn" onClick={copyResult}>{copied?<Check size={17}/>:<Copy size={17}/>}</button></div>}<p className="range-note">{tr('Conversion is limited to the verified date range supported by the calendar engine.',lang)}</p></div></>}
   {tab==='festivals'&&(()=>{
    const availableYears = [2082, 2083, 2084];
-   const holidays = holidayYear===2083 ? NRB_2083_HOLIDAYS : [];
+   const holidays = holidayYear===2082 ? MOHA_2082_HOLIDAYS : holidayYear===2083 ? NRB_2083_HOLIDAYS : [];
    const archiveUrl = holidayYear===2082 ? 'https://www.moha.gov.np/en/post/government-and-public-holidays-in-2082-2' : holidayYear===2083 ? 'https://moha.gov.np/en/page/government-and-public-holidays-in-2083' : '';
    const getBs = (date:string) => { try { return adToBs(date); } catch { return null; } };
    const isNational = (item:NrbHoliday) => /national/i.test(item.scope);
@@ -113,7 +162,7 @@ export default function App(){
    const pendingCount=holidays.filter(x=>!x.start).length;
    return <>
     <div className="page-heading holiday-page-heading">
-     <div><div className="eyebrow">NEPAL RASTRA BANK · HOLIDAY CALENDAR</div><h1>Holidays & Festivals<span className="period">.</span></h1><p>Explore Nepal’s government holiday notices, festivals and year-wise holiday archives.</p></div>
+     <div><div className="eyebrow">NEPAL · OFFICIAL HOLIDAY CALENDAR</div><h1>Holidays & Festivals<span className="period">.</span></h1><p>Explore Nepal’s government holiday notices, festivals and year-wise holiday archives.</p></div>
      <div className="holiday-year-actions"><label className="holiday-year-select"><span>BS YEAR</span><select value={holidayYear} onChange={e=>{setHolidayYear(Number(e.target.value));setHolidayMonth(0);setHolidayFilter('all');setHolidaySearch('')}}>{availableYears.map(y=><option key={y} value={y}>{y} BS</option>)}</select></label><a className="holiday-archive-link" href={`/holidays/${holidayYear}/`}>Open shareable year page <ArrowUpRight size={13}/></a></div>
     </div>
     <div className="holiday-summary holiday-summary-four">
@@ -136,8 +185,8 @@ export default function App(){
      </div>
     </section>
     <div className="holiday-results-heading"><b>{filteredHolidays.length} results</b><span>{holidayYear} BS · Sorted by date</span></div>
-    {holidayYear!==2083 && <div className="holiday-year-notice"><Info size={18}/><div><b>{holidayYear===2082?'Historical holiday archive':'Upcoming holiday year'}</b><p>{holidayYear===2082?'The Ministry of Home Affairs has published the official 2082 holiday notice. The detailed 2082 entries have not yet been transcribed into SAMVAT, so use the original government notice for verified dates.':'The official 2084 government holiday notice has not been published in the sources checked. SAMVAT will show dates here after an official notice is released; no dates are estimated.'}</p>{archiveUrl && <a href={archiveUrl} target="_blank" rel="noreferrer">Open official 2082 notice <ExternalLink size={13}/></a>}</div></div>}
-    <div className="official-holiday-list">{holidayYear===2083 ? (<>
+    {holidayYear===2084 && <div className="holiday-year-notice"><Info size={18}/><div><b>Upcoming holiday year</b><p>The official 2084 government holiday notice has not been published in the sources checked. SAMVAT will show dates here after an official notice is released; no dates are estimated.</p></div></div>}
+    <div className="official-holiday-list">{holidayYear!==2084 ? (<>
      {filteredHolidays.map(item=>{const bsDate=item.start?getBs(item.start):null;const dateText=bsDate?`${bsDate.long({lang,weekday:true})}${item.end?` — ${adToBs(item.end).long({lang,weekday:true})}`:''}`:(lang==='ne'?'मिति घोषणा हुन बाँकी':'Date to be announced');const national=item.start&&isNational(item);return <article className="official-holiday-item" key={item.id}>
       <div className="official-holiday-date">{bsDate?<><b>{lang==='ne'?nep(bsDate.day):bsDate.day}</b><span>{getMonthName(bsDate.month,lang)}</span></>:<CalendarHeart size={20}/>}</div>
       <div className="official-holiday-copy"><b>{item.name}</b><span>{dateText}</span><small>{item.scope}</small></div>
