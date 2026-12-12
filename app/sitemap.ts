@@ -1,13 +1,30 @@
-import type { MetadataRoute } from 'next';
-
-const base = 'https://bspatro.bparash.com.np';
+import { MetadataRoute } from 'next';
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const now = new Date();
   return [
-    { url: base, lastModified: now, changeFrequency: 'weekly', priority: 1 },
-    { url: `${base}/holidays/2082/`, lastModified: now, changeFrequency: 'yearly', priority: 0.7 },
-    { url: `${base}/holidays/2083/`, lastModified: now, changeFrequency: 'monthly', priority: 0.9 },
-    { url: `${base}/holidays/2084/`, lastModified: now, changeFrequency: 'monthly', priority: 0.7 },
+    {
+      url: 'https://bspatro.bparash.com.np',
+      lastModified: new Date(),
+      changeFrequency: 'daily',
+      priority: 1,
+    },
+    {
+      url: 'https://bspatro.bparash.com.np/holidays/2082',
+      lastModified: new Date(),
+      changeFrequency: 'monthly',
+      priority: 0.7,
+    },
+    {
+      url: 'https://bspatro.bparash.com.np/holidays/2083',
+      lastModified: new Date(),
+      changeFrequency: 'monthly',
+      priority: 0.8,
+    },
+    {
+      url: 'https://bspatro.bparash.com.np/holidays/2084',
+      lastModified: new Date(),
+      changeFrequency: 'monthly',
+      priority: 0.7,
+    },
   ];
 }
