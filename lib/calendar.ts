@@ -110,7 +110,7 @@ export function getPatroYearEvents(year: number) {
           key,
           date: date.long({ lang: 'en', weekday: true }),
           nepaliDate: date.long({ lang: 'ne', weekday: true }),
-          events: [...info.events],
+           events: info.events.map((event) => ({ en: event.en })),
           isPublicHoliday: info.isPublicHoliday,
           tithi: info.tithi,
         });
