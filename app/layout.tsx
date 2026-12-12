@@ -30,7 +30,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary',
-    title: 'SAMVAT – Nepali Calendar',
+    title: 'SAMVAT',
     description: 'Bikram Sambat calendar, date converter, Nepal time and festival references.',
     images: ['/icons/icon-512.png'],
   },
@@ -53,7 +53,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   const structuredData = {
     '@context': 'https://schema.org',
     '@type': 'WebApplication',
-    name: 'SAMVAT – Nepali Calendar',
+    name: 'SAMVAT Nepali Calendar',
     url: siteUrl,
     applicationCategory: 'UtilitiesApplication',
     operatingSystem: 'Any',
