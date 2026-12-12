@@ -87,36 +87,80 @@ export function getPatroDay(year: number, month: number, day: number) {
   return patroInfo(getBsDate(year, month, day));
 }
 
-export function getPatroYearEvents(year: number) {
-  const events: Array<{
-    key: string;
-    date: string;
-    nepaliDate: string;
-    events: Array<{ en: string; ne?: string }>;
-    isPublicHoliday: boolean;
-    tithi: { en?: string; ne?: string } | null;
-  }> = [];
+
+type CalendarEvent = {
+  en: string;
+  ne?: string;
+};
+
+type PatroYearEvent = {
+  key: string;
+  date: string;
+  nepaliDate: string;
+  events: CalendarEvent[];
+  isPublicHoliday: boolean;
+  tithi: ReturnType<typeof patroInfo>['tithi'];
+};
+
+export function getPatroYearEvents(year: number): PatroYearEvent[] {
+  const events: PatroYearEvent[] = [];
 
   for (let month = 1; month <= 12; month += 1) {
     let monthLength: number;
-    try { monthLength = getBsDate(year, month, 1).monthLength; } catch { continue; }
+
+    try {
+      monthLength = getBsDate(year, month, 1).monthLength;
+    } catch {
+      continue;
+    }
+
     for (let day = 1; day <= monthLength; day += 1) {
-      const date = getBsDate(year, month, day);
-      const key = date.toJSON();
-      if (key < PATRO_COVERAGE.start || key > PATRO_COVERAGE.eventsEnd) continue;
-      const info = patroInfo(date);
-      if (info.events.length || info.isPublicHoliday || info.tithi) {
-        events.push({
-          key,
-          date: date.long({ lang: 'en', weekday: true }),
-          nepaliDate: date.long({ lang: 'ne', weekday: true }),
-           events: info.events.map((event) => ({ en: event.en })),
-          isPublicHoliday: info.isPublicHoliday,
-          tithi: info.tithi,
-        });
+      try {
+        const date = getBsDate(year, month, day);
+        const key = date.toJSON();
+
+        if (
+          key < PATRO_COVERAGE.start ||
+          key > PATRO_COVERAGE.eventsEnd
+        ) {
+          continue;
+        }
+
+        const info = patroInfo(date);
+
+        if (
+          info.events.length > 0 ||
+          info.isPublicHoliday ||
+          info.tithi
+        ) {
+          events.push({
+            key,
+            date: date.long({
+              lang: 'en',
+              weekday: true,
+            }),
+            nepaliDate: date.long({
+              lang: 'ne',
+              weekday: true,
+            }),
+            events: info.events.map((event) => {
+              const localizedEvent = event as typeof event & { ne?: string };
+              return {
+                en: event.en,
+                ...(localizedEvent.ne ? { ne: localizedEvent.ne } : {}),
+              };
+            }),
+            isPublicHoliday: info.isPublicHoliday,
+            tithi: info.tithi,
+          });
+        }
+      } catch {
+        // Skip an invalid or unsupported calendar date.
+        continue;
       }
     }
   }
+
   return events;
 }
 
